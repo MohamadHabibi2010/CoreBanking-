@@ -23,9 +23,9 @@ The project follows a layered architecture to separate responsibilities and impr
 - Presentation Layer
 - Business Layer
 - Data Access Layer
-- Database Layer
+- Common Layer
 
-The transaction validation workflow is implemented using the Chain of Responsibility pattern.
+The transaction and Register validation workflow is implemented using the Chain of Responsibility pattern.
 
 Technologies
 
