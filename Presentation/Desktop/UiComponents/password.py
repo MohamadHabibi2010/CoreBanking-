@@ -18,14 +18,11 @@ class PassEntry(Frame):
         self.pass_entry = Entry(self.container,bootstyle="primary",foreground="gray")
         self.pass_entry.grid(row=0, column=0, sticky="we")
 
-        self.show_btn = Button(self,bootstyle="primary-outline",text="👁",command=self.pass_show_clicked)
-        self.show_btn.grid(row=0, column=1, sticky="we")
-
 
         self.pass_entry.bind("<FocusIn>",lambda e : self.pass_entry_focus(e))
         self.pass_entry.bind("<FocusOut>",lambda e : self.pass_entry_focusout(e))
 
-        self.pass_entry.insert(0,"mohamadhabibi")
+        self.pass_entry.insert(0,"mmdhabibi01")
 
     def pass_entry_focus(self,event):
         if self.pass_entry.get() == self.placeholder:
@@ -38,13 +35,6 @@ class PassEntry(Frame):
             self.pass_entry.insert(0,self.placeholder)
             self.pass_entry.config(show="")
             self.pass_entry.config(foreground="gray")
-
-    def pass_show_clicked(self):
-        if self.pass_entry.cget('show') == "*" :
-            self.pass_entry.config(show="")
-
-        elif self.pass_entry.cget('show') == "" and self.pass_entry.get() != self.placeholder :
-            self.pass_entry.config(show="*")
 
 
     def get(self):

@@ -6,11 +6,11 @@ from ttkbootstrap.dialogs import Messagebox
 from Common.enums.account_type import AccountType
 
 class Transaction(Frame):
-    def __init__(self, parent, manager,logic,account):
+    def __init__(self, parent, vm,transaction_business,account):
         super().__init__(parent)
 
-        self.manager = manager
-        self.transaction_business = logic
+        self.view_manager = vm
+        self.transaction_business = transaction_business
 
         self.account_id = account[0]
         self.account_number = account[1]
@@ -66,7 +66,7 @@ class Transaction(Frame):
         self.refresh_table(self.get_data(self.account_id))
 
     def back_button_func(self):
-        self.manager.account_management_frame()
+        self.view_manager.account_management_frame()
         self.destroy()
 
     def get_data(self,account_id,term=None):
@@ -78,7 +78,7 @@ class Transaction(Frame):
         else:
             Messagebox.show_error(title="Error",message=response.message)
             self.after(1,self.destroy)
-            self.manager.account_management_frame()
+            self.view_manager.account_management_frame()
             return False
 
 
@@ -103,7 +103,7 @@ class Transaction(Frame):
         if not result.success:
             Messagebox.show_error(title="Error",message=result.message)
             self.after(1,self.destroy)
-            self.manager.account_management_frame()
+            self.view_manager.account_management_frame()
         else:
             self.account_number_label.configure(text=f"Account Number:{self.account_number}")
             self.balance_label.configure(text=f"Balance :{result.data}$")
@@ -114,7 +114,7 @@ class Transaction(Frame):
                 self.currency_label.configure(text=f"Balance:{rial_value} Rials")
 
     def create_transaction(self):
-        self.manager.ask_transaction_type_frame()
+        self.view_manager.ask_transaction_type_frame()
 
     def create_pdf(self):
         file_path =filedialog.asksaveasfilename(defaultextension=".pdf",filetypes=[("PDF","*.pdf")])

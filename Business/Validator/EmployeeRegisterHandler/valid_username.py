@@ -1,6 +1,5 @@
 from Business.Validator.base_handler import BaseHandler
-from Common.DTO.response import Response
-
+from Common.CustomException.register_exceptions import InvalidUsernameException
 
 
 class ValidUserNameHandler(BaseHandler):
@@ -11,4 +10,5 @@ class ValidUserNameHandler(BaseHandler):
         length_ok = 5 <= len(request.username) <= 15
         if has_digits and has_letter and length_ok:
             return super().validate(request)
-        return Response(False,'Your username must be at least 3 characters and at most 16 characters and contain letters and digits',None)
+
+        raise InvalidUsernameException()

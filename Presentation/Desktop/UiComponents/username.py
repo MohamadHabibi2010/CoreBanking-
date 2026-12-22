@@ -15,22 +15,22 @@ class UserName(Frame):
         self.user_entry=Entry(self,textvariable=self.var, bootstyle="primary")
         self.user_entry.grid(column=0,row=0,sticky="we")
 
-        self.user_entry.bind("<FocusIn>", lambda e: self.entry_focusin(e))
-        self.user_entry.bind("<FocusOut>", lambda e: self.entry_focusout(e))
+        self.user_entry.bind("<FocusIn>", self.entry_focusin)
+        self.user_entry.bind("<FocusOut>", self.entry_focusout)
 
 
     def add_last_username(self,username):
         if username:
             self.var.set(username)
         else:
-            self.entry_focusout(None)
+            self.entry_focusout()
 
-    def entry_focusin(self,event):
+    def entry_focusin(self,event=None):
         if self.user_entry.get() == self.placeholder:
             self.var.set("")
             self.user_entry.config(foreground="")
 
-    def entry_focusout(self,event):
+    def entry_focusout(self,event=None):
         if self.user_entry.get() =="":
             self.var.set(self.placeholder)
             self.user_entry.config(foreground="gray")

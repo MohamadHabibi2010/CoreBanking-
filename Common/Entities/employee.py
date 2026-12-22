@@ -1,24 +1,37 @@
-from Common.enums.role_enum import Role
-from Common.enums.status_enum import Status
+from Common.enums.employee_role import EmployeeRole
+from Common.enums.employee_status import Status
+from dataclasses import dataclass
 
-
+@dataclass
 class Employee:
-    def __init__(self,id_,f_name,l_name,username,email,password,status_id,remember_me,role,date_joined,number):
-        self.id = id_
-        self.f_name = f_name
-        self.l_name = l_name
-        self.username = username
-        self.password = password
-        self.role = Role(role)
-        self.status =Status(status_id)
-        self.remember_me = remember_me
-        self.date_joined = date_joined.split(" ")[0]
-        self.email = email
-        self.number = number
+    employee_id: int
+    f_name: str
+    l_name: str
+    username: str
+    email: str
+    password: str
+    account_status: Status
+    role: EmployeeRole
+    date_joined: str
+    gender: str
+    is_first_login: bool
 
-    @property
-    def is_pending(self):
-        return self.status ==Status.PENDING
 
-    def full_name(self):
-        return f"{self.f_name} {self.l_name}"
+    @classmethod
+    def full_name(cls):
+        return f"{cls.f_name} {cls.l_name}"
+
+    @classmethod
+    def set_values(cls,row):
+        cls.employee_id = row[0]
+        cls.f_name = row[1]
+        cls.l_name = row[2]
+        cls.username = row[3]
+        cls.email = row[4]
+        cls.password = row[5]
+        cls.account_status = Status(row[6])
+        cls.role = EmployeeRole(row[7])
+        cls.date_joined = str(row[8]).split(".")[0]
+        cls.gender = row[9]
+        cls.is_first_login = row[10]
+        return cls

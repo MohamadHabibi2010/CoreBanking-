@@ -1,5 +1,4 @@
 from Business.transaction_business import TransactionBusiness
-from Data.SQLServerRepository.account_repository import AccountDatabaseAccess
 from Data.SQLServerRepository.transaction_repository import TransactionRepository
 from Business.account_business import AccountBusiness
 from Presentation.API.DependencyInjection.get_otp_manager import get_otp_manager

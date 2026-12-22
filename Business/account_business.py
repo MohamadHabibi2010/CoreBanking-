@@ -12,15 +12,12 @@ class AccountBusiness:
         self.otp_manager = otp_manager
         self.common_validator = common_validator
 
-    def get_account_list(self,term,page_size,page_num):
-        try:
-            total_count = self.account_repository.get_account_count(term)
-            account_list= self.account_repository.get_account_list(term,page_size,page_num)
-            return Response(True,"",{
-                "account_list" : account_list,
-                "total_count" : total_count})
-        except:
-            return Response(False,"Internal error. Couldn't load data",None)
+    def get_account_list(self,search_filter,page_size,page_num):
+        total_count = self.account_repository.get_account_count(search_filter)
+        account_list= self.account_repository.get_account_list(search_filter,page_size,page_num)
+        return Response(True,"",{
+            "account_list" : account_list,
+            "total_count" : total_count})
 
 
     def generate_account_number(self):

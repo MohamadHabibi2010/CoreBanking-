@@ -122,7 +122,6 @@ class CreateAccountFrame(Frame):
         self.account_business.send_code(self.email.get())
         self.timer.start()
 
-
     def logic_response(self):
         account_result = self.account_sender()
         customer_result = self.customer_sender()

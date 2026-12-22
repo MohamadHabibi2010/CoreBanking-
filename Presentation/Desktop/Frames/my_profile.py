@@ -1,118 +1,110 @@
 from ttkbootstrap import Entry, Button, Label, Frame
 from Presentation.Desktop.UiComponents.confirm_code import ConfirmCode
 from Presentation.Desktop.UiComponents.countdown_timer import Timer
-from Presentation.Desktop.UiComponents.back_btn import BackBtn
-from Presentation.Desktop.UiComponents.password import RegisterPassEntry
 from ttkbootstrap.dialogs import Messagebox
+from Common.CustomException.main_exception import ApplicationException
 
 
 class MyProfile(Frame):
-    def __init__(self,parent,manager,employee,logic):
+    def __init__(self,parent,vm,employee_business,current_employee):
         super().__init__(parent)
-        self.manager = parent
-        self.employee = employee
-        self.employee_business = logic
-        self.manager = manager
+        self.current_employee = current_employee
+        self.employee_business = employee_business
+        self.view_manager = vm
 
-        self.ai_code= ""
-
-        self.columnconfigure((0,3),weight=1)
-        self.columnconfigure((1,2),weight=2)
-
-        # Label(self.top_bar,text="Your Profile",font=("Arial",16)).grid(row=0,columnspan=2,column=2,sticky="we")
-
-        self.back_btn = BackBtn(self,command=self.back_btn)
-        self.back_btn.grid(row=0,column=0,padx=5,pady=5,ipadx=5,sticky="w")
-
-        Label(self,text="FullName",foreground="gray").grid(row=1,column=1,pady=5,padx=10,sticky="w")
-        self.full_name = Entry(self,bootstyle="primary")
-        self.full_name.grid(row=2,column=1,pady=(0,20),padx=10,sticky="we")
-
-        Label(self, text="UserName", foreground="gray").grid(row=3, column=1, pady=5,padx=10, sticky="w")
-        self.username = Entry(self,bootstyle="primary")
-        self.username.grid(row=4,column=1,pady=(0,20),padx=10,sticky="we")
-
-        Label(self, text="Email", foreground="gray").grid(row=5, column=1, pady=5,padx=10, sticky="w")
-        self.email = Entry(self,bootstyle="primary")
-        self.email.grid(row=6,column=1,pady=(0,20),padx=10,sticky="we")
+        self.grid_rowconfigure(0,weight=0)
+        self.grid_rowconfigure(1,weight=1)
+        self.grid_columnconfigure(0,weight=1)
 
 
-        Label(self, text="DateJoined", foreground="gray").grid(row=1, column=2,padx=10, pady=5, sticky="w")
-        self.date_joined = Entry(self,bootstyle="primary")
-        self.date_joined.grid(row=2,column=2,pady=(0,20),padx=10,sticky="we")
+        card =Frame(self)
+        card.grid(row=1,column=0)
 
-        Label(self,text="Phone Number",foreground="gray").grid(row=7, column=1, pady=5,padx=10, sticky="w")
-        self.number = Entry(self,bootstyle="primary")
-        self.number.grid(row=8,column=1,pady=(0,20),padx=10,sticky="we")
+        Label(card,text="My Profile",font=("Segoe UI", 18, "bold")).grid(row=0,column=1,pady=20,sticky="n")
 
-        self.password = RegisterPassEntry(self)
+        Label(card,text="FullName",foreground="gray").grid(row=1,column=0,pady=5,padx=10,sticky="e")
+        self.full_name = Entry(card,bootstyle="primary")
+        self.full_name.grid(row=1,column=1,pady=(0,20),padx=10)
 
-        self.edit_btn = Button(self,text="Edit",bootstyle="warning-outline",command=self.edit_btn_clicked)
-        self.edit_btn.grid(row=4,column=2,pady=(0,20),padx=(0,10),ipadx=20,sticky="e")
+        Label(card, text="UserName", foreground="gray").grid(row=2, column=0, pady=5,padx=10,sticky="e")
+        self.username = Entry(card,bootstyle="primary")
+        self.username.grid(row=2,column=1,pady=(0,20),padx=10)
 
-        self.send_code_btn = Button(self,text="Send Code",bootstyle="primary-outline",command=self.send_code)
+        Label(card, text="Email", foreground="gray").grid(row=3, column=0, pady=5,padx=10,sticky="e")
+        self.email = Entry(card,bootstyle="primary")
+        self.email.grid(row=3,column=1,pady=(0,20),padx=10)
 
-        self.submit_btn = Button(self,text="Submit",bootstyle="success-outline",command=self.code_logic_response)
+        Label(card, text="DateJoined", foreground="gray").grid(row=4, column=0,padx=10, pady=5,sticky="e")
+        self.date_joined = Entry(card,bootstyle="primary")
+        self.date_joined.grid(row=4,column=1,pady=(0,20),padx=10)
 
-        self.timer = Timer(self,self.send_code_btn)
+        Label(card, text="Role", foreground="gray").grid(row=5, column=0,padx=10, pady=5,sticky="e")
+        self.role = Entry(card,bootstyle="primary")
+        self.role.grid(row=5,column=1,pady=(0,20),padx=10)
 
-        self.confirm_code = ConfirmCode(self)
+
+        self.edit_btn = Button(card,text="Edit",bootstyle="warning-outline",command=self.edit_btn_clicked)
+        self.edit_btn.grid(row=6,column=1,pady=(0,20),padx=(0,10),ipadx=20,sticky="e")
+
+        self.send_code_btn = Button(card, text="Send Code", bootstyle="primary-outline", command=self.send_code_btn_clicked)
+        self.submit_btn = Button(card, text="Submit", bootstyle="success-outline", command=self.submit_btn_clicked)
+        self.timer = Timer(card, self.send_code_btn)
+        self.confirm_code = ConfirmCode(card)
 
 
         self.insert_employee()
-
-    def set_employee(self,employee):
-        self.employee = employee
+        self.change_entries_status("readonly")
 
     def insert_employee(self):
-        full_name = self.employee.full_name()
-        date_joined = self.employee.date_joined.split(" ")[0]
+        full_name = self.current_employee.full_name()
+        date_joined = self.current_employee.date_joined.split(" ")[0]
         self.full_name.insert(0,full_name)
-        self.username.insert(0,self.employee.username)
-        self.email.insert(0,self.employee.email)
+        self.username.insert(0,self.current_employee.username)
+        self.email.insert(0,self.current_employee.email)
         self.date_joined.insert(0,date_joined)
-        self.number.insert(0,self.employee.number)
+        self.role.insert(0,self.current_employee.role.name)
 
-        self.full_name.config(state="readonly")
-        self.username.config(state="readonly")
-        self.date_joined.config(state="readonly")
-        self.email.config(state="readonly")
-        self.number.config(state="readonly")
-
+    def change_entries_status(self,status:str):
+        self.full_name.config(state=status)
+        self.username.config(state=status)
+        self.date_joined.config(state=status)
+        self.email.config(state=status)
+        self.role.config(state=status)
 
     def edit_btn_clicked(self):
         self.edit_btn.grid_forget()
-        self.send_code_btn.grid(row=4,column=2,pady=(0,20),padx=(0,10),ipadx=1,sticky="e")
-        self.send_code()
+        self.change_entries_status("normal")
 
-    def code_sent_to_user(self):
-        self.confirm_code.grid(row=4,column=2,pady=(0,20),padx=10,sticky="w")
+        self.send_code_btn.grid(row=6,column=0,pady=5,padx=5,sticky="w")
+        self.confirm_code.grid(row=6,column=1,pady=5,padx=5,sticky="we")
 
-        self.submit_btn.grid(row=6,column=2,ipadx=15,pady=(0,0),padx=10,sticky="e")
-        self.timer.grid(row=6, column=2, pady=(0,0),padx=10,sticky="w")
+        self.timer.grid(row=7,column=0,pady=5,padx=5,sticky="w")
+        self.submit_btn.grid(row=7,column=1,pady=5,padx=5,sticky="e")
+        self.send_code_btn_clicked()
 
+    def send_code_btn_clicked(self):
+        self.employee_business.send_code(self.current_employee.email)
         self.timer.start()
 
-    def send_code(self):
-        result = self.employee_business.send_code(self.employee.email)
-        if not result.success:
-            Messagebox.show_error(title="Error",message=result.message)
-        else:
-            self.code_sent_to_user()
-            Messagebox.show_info(title="Success",message=result.message)
+    def submit_btn_clicked(self):
+        try:
+            code = self.confirm_code.get()
+            result = self.employee_business.check_code(code,self.current_employee.email)
+            if not result.success:
+                Messagebox.show_error(title="Invalid Code",message=result.message)
+                return
+
+            insert_result = self.employee_business.update_user(self.full_name.get(),
+                                                 self.username.get(),
+                                                 self.email.get(),
+                                                 self.current_employee.role.value,
+                                                 self.current_employee.account_status.value,
+                                                 self.current_employee.employee_id)
+
+            Messagebox.show_info(title="Success",message=insert_result.message)
+            self.view_manager.set_current_user(insert_result.data)
+            self.view_manager.show_frame("ProfileFrame")
 
 
-    def code_logic_response(self):
-        result = self.employee_business.code_match_check(self.confirm_code.get(),self.employee.email)
-        if result.success:
-            self.destroy()
-            self.manager.edit_frame()
-            Messagebox.show_info(title="operation successful",message=result.message)
-        else:
-            Messagebox.show_error(title="Error",message=result.message)
-
-    def back_btn(self):
-        self.manager.home_page_frame()
-        self.destroy()
-
-
+        except ApplicationException as e:
+            Messagebox.show_error(title="Edit Error",message=str(e))

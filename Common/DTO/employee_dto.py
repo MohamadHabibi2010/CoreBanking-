@@ -6,6 +6,6 @@ class EmployeeDTO:
     last_name: str
     email: str
     username: str
-    password: str
-    confirm_password: str
-    number: str
+    gender: str
+    role_id: int
+    password: str | None = None

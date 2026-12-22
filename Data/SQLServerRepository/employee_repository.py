@@ -1,10 +1,9 @@
 import pyodbc
-from Common.repository.IEmployeeRepository import IEmployeeRepository
+from Common.DTO.SearchFilter.employee_search_filter import EmployeeSearchFilter
 from Common.Entities.employee import Employee
-from Common.enums.SearchEnums.employee_search_type import EmployeeSearchType
 
 
-class EmployeeRepository(IEmployeeRepository):
+class EmployeeRepository:
     def __init__(self,db_name,sever):
         self.server = sever
         self.database = db_name
@@ -17,12 +16,6 @@ class EmployeeRepository(IEmployeeRepository):
             f"Trusted_Connection=yes;"
         )
         return pyodbc.connect(connection_string)
-
-    def get_pass_by_username(self, username):
-        with self.connect() as conn:
-            cur = conn.cursor()
-            cur.execute("SELECT Password FROM Employee WHERE username = ?", (username,))
-            return cur.fetchone()[0]
 
     def user_name_exists(self, username):
         with self.connect() as con:
@@ -42,133 +35,113 @@ class EmployeeRepository(IEmployeeRepository):
             cur .execute("SELECT COUNT(*) FROM Employee WHERE PhoneNumber = ?", (number,))
             return cur.fetchone()[0] > 0
 
-    def update_remember_me(self, username, check_btn):
-        with self.connect() as conn:
-            if check_btn == 1:
-                cur = conn.cursor()
-                cur.execute('''UPDATE Employee SET RememberMe = 0''')
-                conn.commit()
-
-                cur.execute('''UPDATE Employee SET RememberMe = 1 WHERE username = ?''', (username,))
-                conn.commit()
-    def update_status(self,account_id,status):
-        with self.connect() as conn:
-            cur = conn.cursor()
-            cur.execute("""
-            Update Employee set StatusID = ? where ID = ?""",(status,account_id))
-            conn.commit()
-
-    def insert(self, f_name, l_name, username,email, password, role, status,date_joined,number):
+    def insert(self, f_name, l_name, username,email, password, role_id, status_id,gender):
         with self.connect() as connection:
             cursor = connection.cursor()
-            cursor.execute('''INSERT INTO Employee (
-                         FirstName,
-                         LastName,
-                         UserName,
-                         Password,
-                         Email,
-                         Role,
-                         StatusID,
-                         DateJoined,
-                         PhoneNumber 
-                         )
-                     VALUES (?,?,?,?,?,?,?,?,?);
-                        ''', (f_name, l_name, username,password,email, role, status,str(date_joined),number))
+            cursor.execute('''INSERT INTO dbo.Employee (
+                                            FirstName,
+                                            LastName,
+                                            UserName,
+                                            [Password],
+                                            Email,
+                                            RoleID,
+                                            StatusID,
+                                            Gender
+                                ), Values(?,?,?,?,?,?,?,?);''',
+            (f_name, l_name, username,password,email, role_id, status_id,gender))
             connection.commit()
+    def get_employee_by_username(self,username) -> Employee | None:
+        query = '''Select 
+                    e.ID,
+                    e.FirstName,
+                    e.LastName,
+                    e.UserName,
+                    e.Email,
+                    e.[Password],
+                    e.StatusID,
+                    e.RoleID,
+                    e.DateJoined,
+                    e.Gender,
+                    IsFirstLogin
+                
+                    From dbo.Employee AS e
+                    WHERE e.UserName = ?'''
 
-    def get_employee(self,search_type,search_value=None):
-        if search_type == EmployeeSearchType.BY_USER_PASS:
-                query = ('''SELECT ID, FirstName,LastName,UserName,Email,Password,StatusID,RememberMe,Role,DateJoined,PhoneNumber
-                    FROM Employee WHERE UserName = ? AND Password = ?''')
-                params = (search_value[0], search_value[1])
-        elif search_type == EmployeeSearchType.BY_ID:
-            query =("""SELECT ID, FirstName,LastName,UserName,Email,Password,StatusID,RememberMe,Role,DateJoined,PhoneNumber
-                    FROM Employee WHERE ID =?""")
-            params = (search_value,)
-
-        else:
-            raise
-
-        with self.connect() as connection:
-            cursor = connection.cursor()
-            cursor.execute(query, params)
+        with self.connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute(query,(username,))
 
             row = cursor.fetchone()
             if row:
-                employee = Employee(*row)
+                employee = Employee.set_values(row)
                 return employee
             return None
 
-    def get_employee_list(self):
+
+    def get_employee_list(self,search_filter:EmployeeSearchFilter) -> list[Employee] | None:
         employee_list = []
+        query = ('''                
+                Select 
+                    e.ID,
+                    e.FirstName,
+                    e.LastName,
+                    e.UserName,
+                    e.Email,
+                    e.[Password],
+                    e.StatusID,
+                    e.RoleID,
+                    e.DateJoined,
+                    e.Gender,
+                    IsFirstLogin
+                
+                    From dbo.Employee AS e
+                    WHERE 1=1
+                    ''')
+
+        params = []
+
+        if search_filter.employee_id:
+            query += " AND e.ID = ?"
+            params.append(search_filter.employee_id)
+
+        if search_filter.username:
+            query += " AND e.UserName = ?"
+            params.append(search_filter.username)
+
+        if search_filter.role_id:
+            query += " AND e.RoleID=?"
+            params.append(search_filter.role_id)
+
+        if search_filter.account_status_id:
+            query += " AND e.StatusID=?"
+            params.append(search_filter.account_status_id)
+
         with self.connect() as conn:
             cursor = conn.cursor()
-            cursor.execute('''
-                SELECT ID, FirstName,LastName,
-                UserName,Email,Password,StatusID,
-                RememberMe,Role,DateJoined,PhoneNumber
-                FROM Employee ''')
+            cursor.execute(query,params)
+
             data = cursor.fetchall()
             for row in data:
-                account = Employee(*row)
-                employee_list.append(account)
+                employee = Employee.set_values(row)
+                employee_list.append(employee)
         return employee_list
 
-    def last_username(self):
-        with self.connect() as connection:
-            cursor = connection.cursor()
-            cursor.execute('''SELECT UserName FROM Employee where RememberMe = 1''')
-            username = cursor.fetchone()
-            if username:
-                return username[0]
-            return ""
 
-    def insert_code(self,email,code,date):
+
+    def update(self,f_name,l_name,username,email,role_id,status_id,user_id) -> Employee:
         with self.connect() as conn:
             cursor = conn.cursor()
-            cursor.execute('''
-                    INSERT INTO Code(
-                               Code,
-                               DateSent,
-                               Email)
-                         VALUES(?,?,?)''', (code,date,email))
-            conn.commit()
-
-
-    def get_code_by_email(self,email):
-        with self.connect() as conn:
-            c = conn.cursor()
-            c.execute('''
-                    SELECT TOP 1 Code,DateSent
-                      FROM [dbo].[Code]
-                      Where Email = ? 
-                      order by DateSent DESC
-                    ''', (email,))
-            row = c.fetchone()
-            if row:
-                return row[0],row[1]
-            else:
-                return None,None
-
-    def update(self,f_name,l_name,username,email,password,number,user_id):
-        with self.connect() as conn:
-            cursor = conn.cursor()
-            cursor.execute('''UPDATE Employee
+            cursor.execute('''UPDATE dbo.Employee
                               SET 
-                              FirstName = ? ,
-                              LastName = ? ,
-                              UserName = ? ,
-                              Password = ?,
+                              FirstName = ?,
+                              LastName = ?,
+                              UserName = ?,
                               Email = ?,
-                              PhoneNumber = ?
+                              RoleID = ?,
+                              StatusID = ?
                               WHERE ID = ?
-                              ''',(f_name,l_name,username,password,email,number,user_id))
+                              ''',(f_name,l_name,username,email,role_id,status_id,user_id))
             conn.commit()
-        return self.get_employee(EmployeeSearchType.BY_USER_PASS,[username, password])
 
-    def update_role(self,employee_id,new_role):
-        with self.connect() as conn:
-            cursor = conn.cursor()
-            cursor.execute('''UPDATE Employee
-            SET Role = ? WHERE ID = ?''', (new_role, employee_id))
-            conn.commit()
+
+        return  self.get_employee_by_username(username)

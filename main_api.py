@@ -10,11 +10,3 @@ app = FastAPI(title="Core Banking Application")
 
 for router in routers:
     app.include_router(router)
-
-@app.get("/hello")
-def say_hello():
-    return "Hello World!"
-
-@app.get("/routes")
-def get_routes():
-    return [route.path for route in app.routes]
