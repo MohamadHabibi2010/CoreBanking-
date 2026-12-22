@@ -47,9 +47,10 @@ class EmployeeRepository:
                                             RoleID,
                                             StatusID,
                                             Gender
-                                ), Values(?,?,?,?,?,?,?,?);''',
+                                ) Values(?,?,?,?,?,?,?,?) ''',
             (f_name, l_name, username,password,email, role_id, status_id,gender))
             connection.commit()
+
     def get_employee_by_username(self,username) -> Employee | None:
         query = '''Select 
                     e.ID,
@@ -116,14 +117,15 @@ class EmployeeRepository:
             query += " AND e.StatusID=?"
             params.append(search_filter.account_status_id)
 
+        query += ' ORDER BY e.ID DESC'
+
         with self.connect() as conn:
             cursor = conn.cursor()
             cursor.execute(query,params)
 
             data = cursor.fetchall()
             for row in data:
-                employee = Employee.set_values(row)
-                employee_list.append(employee)
+                employee_list.append(Employee.set_values(row))
         return employee_list
 
 

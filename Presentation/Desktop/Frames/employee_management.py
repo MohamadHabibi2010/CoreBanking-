@@ -108,7 +108,8 @@ class EmployeeManagement(Frame):
         self.employee_table.heading("#3",text="Role",anchor="w")
         self.employee_table.heading("#4",text="DateJoined ",anchor="w")
         self.employee_table.heading("#5",text="EmailAddress",anchor="w")
-        self.employee_table.heading("#6",text="Gender",anchor="w")
+        self.employee_table.heading("#6",text="Gender",anchor="center")
+        self.employee_table.column("#6",anchor="center")
         self.employee_table.heading("#7",text="Status",anchor="w")
 
         self.employee_table.bind("<<TreeviewSelect>>",self.btn_access)
@@ -147,7 +148,7 @@ class EmployeeManagement(Frame):
             for i,employee in enumerate(data_list):
                 self.employee_table.insert("", "end", text=str(i+1),
                                               iid=employee.employee_id,
-                                              values=(employee.full_name(),
+                                              values=(employee.full_name,
                                                       employee.username,
                                                       employee.role.name,
                                                       employee.date_joined,
@@ -164,15 +165,15 @@ class EmployeeManagement(Frame):
 
     def _open_edit_dialog(self):
         selection_id = self.employee_table.selection()[0]
-        if int(selection_id) == int(self.current_employee.employee_id) :
-            return
+        # if int(selection_id) == int(self.current_employee.employee_id) :
+        #     return
 
         employee_values = self.get_data(EmployeeSearchFilter(employee_id=int(selection_id)))[0]
         top = Toplevel(self)
         top.geometry("400x300")
 
         Label(top,text="Account Status ").grid(row=0,column=0,pady=10,sticky="w")
-        status_combo = Combobox(top,values=["Active","Inactive"],state="readonly")
+        status_combo = Combobox(top,values=["Active","Inactive","Pending"],state="readonly")
         status_combo.grid(row=0,column=1,pady=10,padx=5,sticky="we")
         status_combo.set(employee_values.account_status.name)
 
@@ -184,8 +185,5 @@ class EmployeeManagement(Frame):
         Button(top,text="Reset Password",bootstyle="danger-outline").grid(row=2,column=0,pady=5,padx=5,sticky="we")
         Button(top,text="Submit",bootstyle="success-outline").grid(row=2,column=1,pady=5,padx=5,sticky="we")
 
-    def update_employee_response(self,role_id,status_id,employee_id):
-        pass
-
-    def reset_password_response(self):
+    def update_employee_response(self,f_name,l_name,username,email,role_id,status_id,user_id):
         pass

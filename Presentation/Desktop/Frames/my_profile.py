@@ -56,7 +56,7 @@ class MyProfile(Frame):
         self.change_entries_status("readonly")
 
     def insert_employee(self):
-        full_name = self.current_employee.full_name()
+        full_name = self.current_employee.full_name
         date_joined = self.current_employee.date_joined.split(" ")[0]
         self.full_name.insert(0,full_name)
         self.username.insert(0,self.current_employee.username)

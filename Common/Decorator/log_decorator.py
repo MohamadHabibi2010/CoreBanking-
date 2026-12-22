@@ -5,8 +5,8 @@ import os
 
 load_dotenv()
 
-SQL_server= os.getenv("SQL_SERVER_DATABASE_SEVER")
-SQL_server_name= os.getenv("SQL_SEVER_DATABASE_NAME")
+SQL_server= os.getenv("SQL_SERVER_DATABASE_SERVER")
+SQL_server_name= os.getenv("SQL_SERVER_DATABASE_NAME")
 
 def log_decorator(func):
     def wrapper(*args, **kwargs):

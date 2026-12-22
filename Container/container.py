@@ -18,8 +18,8 @@ load_dotenv()
 
 class Container:
     def __init__(self):
-        sql_server = os.getenv("SQL_SERVER_DATABASE_SEVER")
-        sql_server_name = os.getenv("SQL_SEVER_DATABASE_NAME")
+        sql_server = os.getenv("SQL_SERVER_DATABASE_SERVER")
+        sql_server_name = os.getenv("SQL_SERVER_DATABASE_NAME")
         email_address = os.getenv("EMAIL_ADDRESS")
         email_password = os.getenv("EMAIL_PASSWORD")
 

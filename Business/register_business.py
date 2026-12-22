@@ -4,6 +4,8 @@ import secrets
 from Common.Utilities.hash_password import PasswordHasher
 from Common.CustomException.login_exceptions import InvalidCaptcha
 from Common.CustomException.register_exceptions import EmailAlreadyExistsException,UsernameAlreadyExistsException
+from Common.enums.employee_status import Status
+
 
 class RegisterBusiness:
     def __init__(self,db,otp_manager,common_validator):
@@ -36,17 +38,16 @@ class RegisterBusiness:
             password = self._generate_random_password()
             employee.password = PasswordHasher.hash_password(password)
             self.otp_manager.send_password_to_email(employee.email,password)
-            # self.insert_to_db(employee.f_name,employee.l_name,
-            #                   employee.username,employee.email,
-            #                   employee.password,employee.role_id,
-            #                   employee.status_id,employee.gender)
-            print("Inserted")
+            self.insert_to_db(employee.first_name,employee.last_name,
+                              employee.username,employee.email,
+                              employee.password,employee.role_id,
+                              Status.Pending.value,employee.gender)
 
             return Response(True, "Account Created Successfully!",employee)
 
 
-    def insert_to_db(self,f_name,l_name,username,email,password,number):
-        self.employee_repository.insert(f_name, l_name, username, email, password,number)
+    def insert_to_db(self,f_name,l_name,username,email,password,role_id,status_id,gender):
+        self.employee_repository.insert(f_name, l_name, username,email, password, role_id, status_id,gender)
         return Response(True, "Account Created. Wait for approval from admin", None)
 
     @staticmethod
