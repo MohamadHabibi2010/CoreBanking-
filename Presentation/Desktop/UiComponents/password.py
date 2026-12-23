@@ -1,6 +1,6 @@
 from ttkbootstrap import Entry, Frame , Button
 
-class PassEntry(Frame):
+class Password(Frame):
     def __init__(self, parent):
         super().__init__(parent)
 

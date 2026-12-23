@@ -18,12 +18,7 @@ class UserName(Frame):
         self.user_entry.bind("<FocusIn>", self.entry_focusin)
         self.user_entry.bind("<FocusOut>", self.entry_focusout)
 
-
-    def add_last_username(self,username):
-        if username:
-            self.var.set(username)
-        else:
-            self.entry_focusout()
+        self.entry_focusout()
 
     def entry_focusin(self,event=None):
         if self.user_entry.get() == self.placeholder:

@@ -5,7 +5,7 @@ otp_router = APIRouter()
 
 @otp_router.get("/otp")
 def send_code(email,otp_manager : OtpManager = Depends(get_otp_manager)):
-    return otp_manager.send_code_to_email(email)
+    return otp_manager.send_verification_code(email)
 
 @otp_router.get("/otp_code_check")
 def code_match_check(email,user_code,otp_manager : OtpManager = Depends(get_otp_manager)):

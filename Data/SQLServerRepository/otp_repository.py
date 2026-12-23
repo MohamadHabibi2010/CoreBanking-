@@ -1,44 +1,34 @@
-import pyodbc
+from Data.SQLServerRepository.main_repositpry import MainRepository
 
-
-class OtpRepository:
-    def __init__(self,db_name,db_server):
-        self.database = db_name
-        self.server = db_server
-
-    def connect(self):
-        connection_string = (
-            "Driver={SQL Server};"
-            f"Server={self.server};"
-            f"Database={self.database};"
-            "Trusted_Connection=yes;"
-        )
-        return pyodbc.connect(connection_string)
+class OtpRepository(MainRepository):
 
     def insert_code(self,email,code,date) -> None:
-        with self.connect() as conn:
-            cursor = conn.cursor()
-            cursor.execute('''
+        def operation(cursor):
+            query = '''
                     INSERT INTO dbo.UserOTP(
                                Code,
                                DateSent,
                                Email)
-                         VALUES(?,?,?)''', (code,date,email))
-            conn.commit()
+                         VALUES(?,?,?)'''
+            cursor.execute(query, (code,date,email))
 
+        return self.execute(operation)
 
     def get_code_by_email(self,email):
-        with self.connect() as conn:
-            c = conn.cursor()
-            c.execute('''
-                      SELECT TOP 1 
-                      Code,DateSent
-                      FROM [dbo].[UserOTP]
-                      Where Email = ? 
-                      order by DateSent DESC 
-                    ''', (email,))
-            row = c.fetchone()
+        def operation(cursor):
+            query = '''
+                          SELECT TOP 1 
+                          Code,DateSent
+                          FROM [dbo].[UserOTP]
+                          Where Email = ? 
+                          order by DateSent DESC 
+                        '''
+            cursor.execute(query, (email,))
+            row = cursor.fetchone()
             if row:
+                print(type(row[1]))
                 return row[0],row[1]
             else:
                 return None,None
+
+        return self.execute(operation)

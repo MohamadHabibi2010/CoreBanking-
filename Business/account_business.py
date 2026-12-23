@@ -32,7 +32,7 @@ class AccountBusiness:
         return self.otp_manager.code_match_check(user_code, email)
 
     def send_code(self,email):
-        return self.otp_manager.send_code_to_email(email)
+        return self.otp_manager.send_verification_code(email)
 
     def delete_account(self,search_type,account_id):
         account = self.account_repository.get_account(search_type,account_id)

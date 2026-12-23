@@ -9,7 +9,8 @@ from Presentation.Desktop.Frames.Transaction.deposit_frame import Deposit
 from Presentation.Desktop.Frames.Transaction.ask_transaction_type_frame import TransactionTypeFrame
 from Presentation.Desktop.Frames.Account.create_account_frame import CreateAccountFrame
 from Presentation.Desktop.Frames.employee_management import EmployeeManagement
-
+from Presentation.Desktop.Frames.change_password import ChangePassFrame
+from Presentation.Desktop.Frames.reset_password import ResetPassword
 
 class ViewManager:
     def __init__(self,window,container):
@@ -25,7 +26,8 @@ class ViewManager:
             "TransactionFrame":lambda parent,vm,*args :Transaction(parent,vm,container.transaction_business,*args),
             "ProfileFrame":lambda parent,vm,*args :MyProfile(parent,vm,container.employee_business,container.current_user),
             "HomePageFrame":lambda parent,vm,*args:HomePage(parent,vm,container.current_user),
-
+            "ChangePasswordFrame": lambda parent,vm:ChangePassFrame(parent,vm,container.employee_business,container.current_user),
+            "ResetPasswordFrame": lambda parent,vm:ResetPassword(parent,vm,container.employee_business),
 
         }
 

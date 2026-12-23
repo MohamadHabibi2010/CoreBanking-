@@ -43,10 +43,14 @@ class MyProfile(Frame):
         self.role.grid(row=5,column=1,pady=(0,20),padx=10)
 
 
-        self.edit_btn = Button(card,text="Edit",bootstyle="warning-outline",command=self.edit_btn_clicked)
+        self.edit_btn = Button(card,width=9,text="Edit",bootstyle="warning-outline",command=self.edit_btn_clicked)
         self.edit_btn.grid(row=6,column=1,pady=(0,20),padx=(0,10),ipadx=20,sticky="e")
 
-        self.send_code_btn = Button(card, text="Send Code", bootstyle="primary-outline", command=self.send_code_btn_clicked)
+        self.change_password_btn = Button(card,width=9,text="Change Password",bootstyle="Warning-outline",
+                                          command=lambda: self.view_manager.show_frame("ChangePasswordFrame"))
+        self.change_password_btn.grid(row=7,column=1,pady=(0,20),padx=(0,10),ipadx=20,sticky="e")
+
+        self.send_code_btn = Button(card,text="Send Code", bootstyle="primary-outline", command=self.send_code_btn_clicked)
         self.submit_btn = Button(card, text="Submit", bootstyle="success-outline", command=self.submit_btn_clicked)
         self.timer = Timer(card, self.send_code_btn)
         self.confirm_code = ConfirmCode(card)
@@ -73,6 +77,7 @@ class MyProfile(Frame):
 
     def edit_btn_clicked(self):
         self.edit_btn.grid_forget()
+        self.change_password_btn.grid_forget()
         self.change_entries_status("normal")
 
         self.send_code_btn.grid(row=6,column=0,pady=5,padx=5,sticky="w")

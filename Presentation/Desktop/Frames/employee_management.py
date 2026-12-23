@@ -165,25 +165,46 @@ class EmployeeManagement(Frame):
 
     def _open_edit_dialog(self):
         selection_id = self.employee_table.selection()[0]
-        # if int(selection_id) == int(self.current_employee.employee_id) :
-        #     return
+        if int(selection_id) == int(self.current_employee.employee_id) :
+            return
 
         employee_values = self.get_data(EmployeeSearchFilter(employee_id=int(selection_id)))[0]
-        top = Toplevel(self)
-        top.geometry("400x300")
+        self.top = Toplevel(self)
+        self.top.geometry("400x300")
 
-        Label(top,text="Account Status ").grid(row=0,column=0,pady=10,sticky="w")
-        status_combo = Combobox(top,values=["Active","Inactive","Pending"],state="readonly")
-        status_combo.grid(row=0,column=1,pady=10,padx=5,sticky="we")
+        Label(self.top, text="FullName").grid(row=0,column=0,padx=5,pady=10,sticky="w")
+        full_name_entry = Entry(self.top)
+        full_name_entry.grid(row=0,column=1,pady=10,padx=5,sticky="we")
+        full_name_entry.insert(0,employee_values.full_name)
+        full_name_entry.configure(state="readonly")
+
+        Label(self.top,text="Account Status ").grid(row=1,column=0,padx=5,pady=10,sticky="w")
+        status_combo = Combobox(self.top,values=["Active","Inactive","Pending"],state="readonly")
+        status_combo.grid(row=1,column=1,pady=10,padx=5,sticky="we")
         status_combo.set(employee_values.account_status.name)
 
-        Label(top,text="Role").grid(row=1,column=0,pady=10,sticky="w")
-        role_combo = Combobox(top,values=["Admin","Banker"],state="readonly")
-        role_combo.grid(row=1,column=1,pady=10,padx=5,sticky="we")
+        Label(self.top,text="Role").grid(row=2,column=0,padx=5,pady=10,sticky="w")
+        role_combo = Combobox(self.top,values=["Admin","Banker"],state="readonly")
+        role_combo.grid(row=2,column=1,pady=10,padx=5,sticky="we")
         role_combo.set(employee_values.role.name)
 
-        Button(top,text="Reset Password",bootstyle="danger-outline").grid(row=2,column=0,pady=5,padx=5,sticky="we")
-        Button(top,text="Submit",bootstyle="success-outline").grid(row=2,column=1,pady=5,padx=5,sticky="we")
+        Button(self.top,text="Submit",bootstyle="warning-outline",command=
+            lambda : self.update_employee_response(employee_values.full_name,employee_values.username,employee_values.email,
+                                                self.role_map[role_combo.get()],self.account_status_map[status_combo.get()],
+                                                employee_values.employee_id)
 
-    def update_employee_response(self,f_name,l_name,username,email,role_id,status_id,user_id):
-        pass
+               ).grid(row=3,column=1,pady=5,padx=5,sticky="e")
+
+    def update_employee_response(self,fullname,username,email,role_id,status_id,user_id):
+        try:
+            result = self.employee_business.update_user(fullname,username,email,role_id,status_id,user_id)
+            if result.success:
+                Messagebox.show_info(title="Success",message=result.message)
+                self.top.destroy()
+                return self.refresh_button.invoke()
+
+            else:
+                Messagebox.show_error(title="Error",message=result.message)
+
+        except ApplicationException as e:
+            Messagebox.show_error(title="Error",message=str(e))
